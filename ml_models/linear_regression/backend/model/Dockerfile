@@ -2,10 +2,10 @@ FROM python:3.10-slim
 
 WORKDIR /backend
 
-COPY ml_models/linear_regression/backend/model/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY ml_models/linear_regression/backend/model/ .
+COPY . .
 
 # ENTRENA Y GENERA EL ARTEFACTO EN BUILD
 RUN python train.py
