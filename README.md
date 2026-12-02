@@ -69,7 +69,7 @@ pip install -r requirements.txt
 python bot.py
 ```
 
-El proceso debe permanecer activo para que el bot responda. No publiques el archivo `.env` ni el token.
+El proceso debe permanecer activo para que el bot responda.
 
 **[Abrir el bot en Telegram](https://t.me/TU_BOT)**
 

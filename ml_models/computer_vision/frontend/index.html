@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detector de rostros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --basalto: #15120f;
+      --superficie: #1d1814;
+      --ceniza: #ede6dd;
+      --piedra: #9a8f84;
+      --linea: #2e2822;
+      --brasa: #e8622c;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(232, 98, 44, 0.10), transparent 70%),
+        var(--basalto);
+      color: var(--ceniza);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: clamp(40px, 9vh, 96px) 24px 32px; }
+    h1 {
+      font-family: var(--serif); font-weight: 400;
+      font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1.04; letter-spacing: -0.01em;
+      margin-bottom: 16px;
+    }
+    .intro { max-width: 50ch; color: var(--piedra); margin-bottom: 20px; }
+    .estado { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--piedra); margin-bottom: 40px; }
+    .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--piedra); }
+    .estado.ok .punto { background: #5fb36b; }
+    .estado.espera .punto { background: var(--brasa); animation: pulso 1.2s ease-in-out infinite; }
+    @keyframes pulso { 50% { opacity: 0.3; } }
+
+    .pestanas { display: flex; gap: 28px; border-bottom: 1px solid var(--linea); margin-bottom: 28px; }
+    .pestanas button {
+      background: none; border: 0; color: var(--piedra); font: inherit; font-weight: 500;
+      padding: 0 0 12px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .pestanas button[aria-selected="true"] { color: var(--ceniza); border-color: var(--brasa); }
+
+    .zona {
+      display: grid; place-items: center; text-align: center; gap: 6px;
+      min-height: 220px; padding: 24px;
+      background: var(--superficie); border: 1px dashed #3a322b; border-radius: 12px;
+      color: var(--piedra); cursor: pointer; transition: border-color 0.2s, background 0.2s;
+    }
+    .zona:hover, .zona.arrastrando { border-color: var(--brasa); background: #221c17; }
+    .zona strong { color: var(--ceniza); font-weight: 500; }
+    .zona input { display: none; }
+
+    .escenario { position: relative; display: none; background: #000; border-radius: 12px; overflow: hidden; }
+    .escenario.visible { display: block; }
+    .escenario canvas, .escenario video { display: block; width: 100%; height: auto; }
+    #video, #capaCamara { /* modo espejo para que la cámara se sienta natural */ transform: scaleX(-1); }
+    #capaCamara { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 20px; }
+    .conteo { font-family: var(--serif); font-size: 1.7rem; line-height: 1.2; }
+    .boton {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px;
+      background: var(--ceniza); color: var(--basalto); border: 0; border-radius: 999px;
+      font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .boton:hover { background: #fff; }
+    .boton.sec { background: transparent; color: var(--ceniza); border: 1px solid var(--linea); }
+    .boton.sec:hover { border-color: var(--piedra); background: transparent; }
+    .error { margin-top: 20px; padding-left: 14px; border-left: 2px solid var(--brasa); font-size: 0.95rem; }
+    :focus-visible { outline: 2px solid var(--brasa); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+
+    footer { padding: 24px; text-align: center; font-size: 0.85rem; line-height: 1.6; color: var(--piedra); }
+    footer p:first-child { color: var(--ceniza); }
+    @media (prefers-reduced-motion: reduce) { .estado.espera .punto { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Detecta rostros en una imagen o en tu cámara</h1>
+    <p class="intro">Sube una foto JPG, PNG o WEBP, o activa la cámara. El servidor usa OpenCV con un clasificador Haar para encontrar los rostros de frente.</p>
+    <p class="estado espera" id="estado"><span class="punto"></span><span id="estadoTexto">Conectando con el servidor…</span></p>
+
+    <div class="pestanas" role="tablist">
+      <button role="tab" id="tabImagen" aria-selected="true">Imagen</button>
+      <button role="tab" id="tabCamara" aria-selected="false">Cámara</button>
+    </div>
+
+    <!-- IMAGEN -->
+    <section id="panelImagen">
+      <label class="zona" id="zona">
+        <input type="file" id="archivo" accept="image/jpeg,image/png,image/webp" />
+        <span><strong>Elige una imagen</strong> o arrástrala aquí</span>
+        <span>JPG, PNG o WEBP, hasta 8 MB</span>
+      </label>
+      <div class="escenario" id="escenarioImagen"><canvas id="lienzo"></canvas></div>
+      <div class="barra" id="barraImagen" hidden>
+        <span class="conteo" id="conteoImagen"></span>
+        <button class="boton sec" id="otra">Elegir otra imagen</button>
+      </div>
+    </section>
+
+    <!-- CÁMARA -->
+    <section id="panelCamara" hidden>
+      <div class="escenario" id="escenarioCamara">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="capaCamara"></canvas>
+      </div>
+      <div class="barra">
+        <button class="boton" id="alternarCamara">Activar cámara</button>
+        <span class="conteo" id="conteoCamara"></span>
+      </div>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+  </main>
+
+  <footer>
+    <p>Yeison Eduardo Escobar Preciado</p>
+    <p>Análisis y Desarrollo de Software</p>
+  </footer>
+
+  <script>
+    // ============ CONFIGURACIÓN ============
+    // Después de desplegar el backend en Render, pega aquí su URL (sin "/" al final).
+    const API_RENDER = "https://REEMPLAZA-CON-TU-SERVICIO.onrender.com";
+    const esLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const API_URL = esLocal ? "http://127.0.0.1:8000" : API_RENDER;
+    // =======================================
+
+    const $ = (id) => document.getElementById(id);
+    const mostrarError = (msg) => { $("error").textContent = msg; $("error").hidden = !msg; };
+    const plural = (n) => `${n} ${n === 1 ? "rostro detectado" : "rostros detectados"}`;
+
+    // ---------- Estado del servidor ----------
+    async function revisarServidor() {
+      const estado = $("estado"), texto = $("estadoTexto");
+      for (let i = 0; i < 6; i++) {
+        try {
+          const r = await fetch(`${API_URL}/health`, { cache: "no-store" });
+          if (r.ok) { estado.className = "estado ok"; texto.textContent = "Servidor activo"; return; }
+        } catch (_) { /* el servidor gratuito puede tardar en despertar */ }
+        texto.textContent = "Despertando el servidor, puede tardar hasta un minuto…";
+        await new Promise((ok) => setTimeout(ok, 8000));
+      }
+      estado.className = "estado"; texto.textContent = "No se pudo conectar con el servidor";
+    }
+    revisarServidor();
+
+    async function detectar(blob, nombre) {
+      const datos = new FormData();
+      datos.append("file", blob, nombre);
+      const r = await fetch(`${API_URL}/detect`, { method: "POST", body: datos });
+      if (!r.ok) {
+        let detalle = "El servidor no pudo procesar la imagen.";
+        try { detalle = (await r.json()).detail || detalle; } catch (_) {}
+        throw new Error(detalle);
+      }
+      return r.json();
+    }
+
+    function dibujarCajas(ctx, rostros, escalaX, escalaY, grosor) {
+      ctx.lineWidth = grosor;
+      ctx.strokeStyle = "#e8622c";
+      rostros.forEach(({ x, y, w, h }) => ctx.strokeRect(x * escalaX, y * escalaY, w * escalaX, h * escalaY));
+    }
+
+    // ---------- Pestañas ----------
+    function activarPestana(camara) {
+      $("tabImagen").setAttribute("aria-selected", String(!camara));
+      $("tabCamara").setAttribute("aria-selected", String(camara));
+      $("panelImagen").hidden = camara;
+      $("panelCamara").hidden = !camara;
+      mostrarError("");
+      if (!camara) detenerCamara();
+    }
+    $("tabImagen").onclick = () => activarPestana(false);
+    $("tabCamara").onclick = () => activarPestana(true);
+
+    // ---------- Imagen ----------
+    async function procesarArchivo(archivo) {
+      mostrarError("");
+      if (!archivo) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) return mostrarError("Formato no válido. Usa JPG, PNG o WEBP.");
+      if (archivo.size > 8 * 1024 * 1024) return mostrarError("La imagen supera los 8 MB.");
+
+      $("conteoImagen").textContent = "Analizando…";
+      $("barraImagen").hidden = false;
+      try {
+        const [bitmap, resultado] = await Promise.all([createImageBitmap(archivo), detectar(archivo, archivo.name)]);
+        const lienzo = $("lienzo"), ctx = lienzo.getContext("2d");
+        lienzo.width = bitmap.width; lienzo.height = bitmap.height;
+        ctx.drawImage(bitmap, 0, 0);
+        dibujarCajas(ctx, resultado.faces, 1, 1, Math.max(3, bitmap.width / 250));
+        $("zona").hidden = true;
+        $("escenarioImagen").classList.add("visible");
+        $("conteoImagen").textContent = resultado.count ? plural(resultado.count) : "No se detectaron rostros";
+      } catch (e) {
+        $("barraImagen").hidden = true;
+        mostrarError(e.message === "Failed to fetch" ? "No se pudo conectar con el servidor. Inténtalo de nuevo en unos segundos." : e.message);
+      }
+    }
+    $("archivo").onchange = (e) => procesarArchivo(e.target.files[0]);
+    $("otra").onclick = () => {
+      $("archivo").value = ""; $("zona").hidden = false;
+      $("escenarioImagen").classList.remove("visible"); $("barraImagen").hidden = true; mostrarError("");
+    };
+    ["dragenter", "dragover"].forEach((ev) => $("zona").addEventListener(ev, (e) => { e.preventDefault(); $("zona").classList.add("arrastrando"); }));
+    ["dragleave", "drop"].forEach((ev) => $("zona").addEventListener(ev, (e) => { e.preventDefault(); $("zona").classList.remove("arrastrando"); }));
+    $("zona").addEventListener("drop", (e) => procesarArchivo(e.dataTransfer.files[0]));
+
+    // ---------- Cámara ----------
+    let flujo = null, activa = false, ocupado = false, temporizador = null;
+    const captura = document.createElement("canvas");
+
+    async function activarCamara() {
+      mostrarError("");
+      try {
+        flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      } catch (_) {
+        return mostrarError("No se pudo acceder a la cámara. Permite el acceso en el navegador y revisa que ninguna otra aplicación la esté usando.");
+      }
+      $("video").srcObject = flujo;
+      $("escenarioCamara").classList.add("visible");
+      $("alternarCamara").textContent = "Detener cámara";
+      $("alternarCamara").classList.add("sec");
+      activa = true;
+      temporizador = setInterval(analizarFotograma, 400);
+    }
+
+    function detenerCamara() {
+      activa = false; clearInterval(temporizador);
+      if (flujo) flujo.getTracks().forEach((t) => t.stop());
+      flujo = null; $("video").srcObject = null;
+      $("escenarioCamara").classList.remove("visible");
+      $("alternarCamara").textContent = "Activar cámara";
+      $("alternarCamara").classList.remove("sec");
+      $("conteoCamara").textContent = "";
+    }
+
+    async function analizarFotograma() {
+      const video = $("video");
+      if (!activa || ocupado || !video.videoWidth) return;
+      ocupado = true;
+      try {
+        const ancho = Math.min(480, video.videoWidth);          // se envía reducido para ir más rápido
+        const alto = Math.round(ancho * video.videoHeight / video.videoWidth);
+        captura.width = ancho; captura.height = alto;
+        captura.getContext("2d").drawImage(video, 0, 0, ancho, alto);
+        const blob = await new Promise((ok) => captura.toBlob(ok, "image/jpeg", 0.7));
+        const resultado = await detectar(blob, "fotograma.jpg");
+        if (!activa) return;
+        const capa = $("capaCamara"), ctx = capa.getContext("2d");
+        capa.width = video.videoWidth; capa.height = video.videoHeight;
+        ctx.clearRect(0, 0, capa.width, capa.height);
+        dibujarCajas(ctx, resultado.faces, video.videoWidth / resultado.width, video.videoHeight / resultado.height, 3);
+        $("conteoCamara").textContent = resultado.count ? plural(resultado.count) : "Sin rostros a la vista";
+        mostrarError("");
+      } catch (_) {
+        mostrarError("Se perdió la conexión con el servidor. Reintentando…");
+      } finally {
+        ocupado = false;
+      }
+    }
+    $("alternarCamara").onclick = () => (activa ? detenerCamara() : activarCamara());
+  </script>
+</body>
+</html>
