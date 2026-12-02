@@ -146,7 +146,7 @@
     // ---------- Estado del servidor ----------
     async function revisarServidor() {
       const estado = $("estado"), texto = $("estadoTexto");
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 12; i++) {
         try {
           const r = await fetch(`${API_URL}/health`, { cache: "no-store" });
           if (r.ok) { estado.className = "estado ok"; texto.textContent = "Servidor activo"; return; }
@@ -158,6 +158,11 @@
     }
     revisarServidor();
 
+    function marcarActivo() {
+    $("estado").className = "estado ok";
+    $("estadoTexto").textContent = "Servidor activo";
+    }
+
     async function detectar(blob, nombre) {
       const datos = new FormData();
       datos.append("file", blob, nombre);
@@ -167,7 +172,8 @@
         try { detalle = (await r.json()).detail || detalle; } catch (_) {}
         throw new Error(detalle);
       }
-      return r.json();
+      marcarActivo();
+return r.json();
     }
 
     function dibujarCajas(ctx, rostros, escalaX, escalaY, grosor) {
