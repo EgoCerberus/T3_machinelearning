@@ -3,170 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Predicción de Precios de Vivienda</title>
+  <title>Tasador de viviendas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    :root {
+      --basalto: #15120f;
+      --ceniza: #ede6dd;
+      --piedra: #9a8f84;
+      --linea: #2e2822;
+      --brasa: #e8622c;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       min-height: 100vh;
-      background: #2f7ae5;
+      min-height: 100dvh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+      flex-direction: column;
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(232, 98, 44, 0.10), transparent 70%),
+        var(--basalto);
+      color: var(--ceniza);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .card {
+
+    main {
+      flex: 1;
       width: 100%;
-      max-width: 440px;
-      background: #eef4fc;
-      border-radius: 12px;
-      padding: 32px 28px;
-      box-shadow: 0 14px 35px rgba(10, 37, 84, 0.25);
+      max-width: 620px;
+      margin: 0 auto;
+      padding: clamp(48px, 12vh, 120px) 24px 40px;
     }
-    .icon-wrap {
-      text-align: center;
-      color: #0d6efd;
-      font-size: 32px;
-      margin-bottom: 10px;
-    }
+
     h1 {
-      text-align: center;
-      font-size: 26px;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 24px;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.6rem, 7vw, 3.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
     }
+
+    .intro {
+      max-width: 46ch;
+      color: var(--piedra);
+      font-size: 1.02rem;
+      margin-bottom: 56px;
+    }
+
     label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
-      color: #1f2937;
-      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--piedra);
+      margin-bottom: 6px;
     }
-    .input-group {
+
+    .campo {
       display: flex;
-      align-items: center;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 16px;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--linea);
+      transition: border-color 0.2s;
     }
-    .input-prefix {
-      background: #e2e8f0;
-      color: #334155;
-      padding: 10px 12px;
-      font-size: 14px;
-      border-right: 1px solid #cbd5e1;
+    .campo:focus-within { border-color: var(--brasa); }
+
+    .campo input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--ceniza);
+      font-family: var(--serif);
+      font-size: clamp(2.6rem, 9vw, 4rem);
+      line-height: 1.2;
+      padding: 4px 0 8px;
     }
-    input[type="text"] {
-      width: 100%;
-      border: none;
-      outline: none;
-      padding: 10px 12px;
-      font-size: 15px;
-      color: #111827;
+    .campo input::placeholder { color: #4a4137; }
+
+    .unidad {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.8rem;
+      color: var(--piedra);
     }
+
     button {
-      width: 100%;
-      background: #0d6efd;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 11px 16px;
-      font-size: 15px;
+      margin-top: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 28px;
+      background: var(--ceniza);
+      color: var(--basalto);
+      border: 0;
+      border-radius: 999px;
+      font-family: var(--sans);
+      font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
     }
-    button:hover { background: #0b5ed7; }
-    .result-box {
-      margin-top: 20px;
-      background: #bfe3e8;
-      border-radius: 8px;
-      padding: 16px;
-      color: #0f2942;
+    button:hover { background: #fff; }
+    button:active { transform: scale(0.98); }
+
+    :focus-visible { outline: 2px solid var(--brasa); outline-offset: 3px; }
+
+    .resultado {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--linea);
+      animation: aparece 0.5s ease-out both;
     }
-    .result-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin-bottom: 8px;
+    .resultado-detalle {
+      color: var(--piedra);
+      font-size: 0.95rem;
     }
-    .result-text {
-      font-size: 14px;
-      line-height: 1.45;
-      margin-bottom: 12px;
+    .resultado-detalle strong { color: var(--ceniza); font-weight: 500; }
+    .valor {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 10vw, 4.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--brasa);
+      margin: 8px 0 16px;
+      overflow-wrap: anywhere;
     }
-    .price-badge {
-      display: inline-block;
-      background: #0d6efd;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 18px;
-      padding: 6px 12px;
-      border-radius: 6px;
+    .nota {
+      max-width: 48ch;
+      font-size: 0.85rem;
+      color: var(--piedra);
     }
-    .error-box {
-      margin-top: 16px;
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fca5a5;
-      border-radius: 6px;
-      padding: 12px;
-      font-size: 14px;
+
+    .error {
+      margin-top: 28px;
+      padding-left: 14px;
+      border-left: 2px solid var(--brasa);
+      color: var(--ceniza);
+      font-size: 0.95rem;
     }
-    .footer-firma {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      padding: 12px 0;
+
+    footer {
+      padding: 28px 24px 32px;
       text-align: center;
-      color: #ffffff;
-      font-size: 0.9rem;
-      line-height: 1.4;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--piedra);
     }
-    .footer-firma p {
-      margin: 0;
+    footer p:first-child { color: var(--ceniza); }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .resultado { animation: none; }
+      button, .campo { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon-wrap">&#8962;</div>
-    <h1>Tasador de Viviendas</h1>
+  <main>
+    <h1>Estima el valor de tu vivienda</h1>
+    <p class="intro">
+      Ingresa el área en metros cuadrados y el modelo calcula un precio aproximado en pesos colombianos.
+    </p>
 
-    <form method="post">
+    <form method="post" novalidate>
       {% csrf_token %}
-      <label for="area_m2">Área de la vivienda (m²)</label>
-      <div class="input-group">
-        <span class="input-prefix">m²</span>
+      <label for="area_m2">Área de la vivienda</label>
+      <div class="campo">
         <input
           type="text"
           id="area_m2"
           name="area_m2"
-          placeholder="Ej: 85.5"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="85,5"
           value="{{ area_m2|default:'' }}"
           required
         />
+        <span class="unidad">m²</span>
       </div>
-      <button type="submit">Calcular Precio</button>
+      <button type="submit">Calcular valor</button>
     </form>
 
     {% if error %}
-      <div class="error-box">{{ error }}</div>
+      <p class="error" role="alert">{{ error }}</p>
     {% endif %}
 
     {% if valor_formateado %}
-      <div class="result-box">
-        <div class="result-title">&#10003; Predicción Exitosa</div>
-        <p class="result-text">
-          Una vivienda de <strong>{{ area_m2 }} m²</strong> tiene un valor estimado de:
+      <section class="resultado" aria-live="polite">
+        <p class="resultado-detalle">
+          Valor estimado para una vivienda de <strong>{{ area_m2 }} m²</strong>
         </p>
-        <span class="price-badge">{{ valor_formateado }}</span>
-      </div>
+        <p class="valor">{{ valor_formateado }}</p>
+        <p class="nota">
+          Estimación generada con un modelo de regresión lineal. No reemplaza un avalúo profesional.
+        </p>
+      </section>
     {% endif %}
-  </div>
+  </main>
 
-  <footer class="footer-firma">
+  <footer>
     <p>Yeison Eduardo Escobar Preciado</p>
     <p>Análisis y Desarrollo de Software</p>
   </footer>
