@@ -21,19 +21,14 @@
 
 ## Navegación
 
-- [Autor](#autor)
 - [Chatbot](#chatbot)
 - [Computer Vision](#computer-vision)
 - [Despliegues](#despliegues)
 - [Ejecutar Random Forest localmente](#ejecutar-random-forest-localmente)
-- [Estructura del repositorio](#estructura-del-repositorio)
 - [Random Forest](#random-forest)
 - [Regresión lineal](#regresión-lineal)
-
-## Autor
-
-**Yeison Eduardo Escobar Preciado**
-Análisis y Desarrollo de Software, SENA
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Autor](#autor)
 
 ## Chatbot
 
@@ -116,31 +111,6 @@ streamlit run ml_models/random_forest/3.Predecir_enfermedad.py
 
 La aplicación queda en [http://localhost:8501](http://localhost:8501). Para detener el servidor, pulsa `Ctrl+C`.
 
-## Estructura del repositorio
-
-```text
-.
-├── .streamlit/                        # Tema de la app de Streamlit
-├── data_load/                         # Notebooks para cargar datos
-│   └── data/                          # Excel, CSV y resultados de web scraping
-├── ml_models/
-│   ├── chatbot/                       # Chatbot de Telegram
-│   ├── computer_vision/
-│   │   ├── backend/                   # API con FastAPI y OpenCV (Render)
-│   │   ├── frontend/                  # Interfaz web (Vercel)
-│   │   └── main.ipynb                 # Prototipo en notebook
-│   ├── linear_regression/
-│   │   ├── backend/model/             # API con FastAPI y modelo (Railway)
-│   │   └── frontend/                  # Interfaz con Django (Railway)
-│   └── random_forest/                 # Dataset, entrenamiento y app (Streamlit)
-│       ├── data/
-│       ├── models/
-│       ├── 1.Crear_dataset.py
-│       ├── 2.Entrenar_modelo.py
-│       └── 3.Predecir_enfermedad.py
-└── README.md
-```
-
 ## Random Forest
 
 Clasificador interactivo hecho con Streamlit. Recibe 34 variables clínicas (signos vitales, factores de riesgo y síntomas) y calcula la probabilidad de cinco diagnósticos: infarto, neumonía, gripe, ansiedad y gastroenteritis.
@@ -188,3 +158,33 @@ curl -X POST https://t3machinelearning-production.up.railway.app/predict \
 
 > [!NOTE]
 > El valor es una estimación y no reemplaza un avalúo profesional.
+
+## Estructura del repositorio
+
+```text
+.
+├── .streamlit/                        # Tema de la app de Streamlit
+├── data_load/                         # Notebooks para cargar datos
+│   └── data/                          # Excel, CSV y resultados de web scraping
+├── ml_models/
+│   ├── chatbot/                       # Chatbot de Telegram
+│   ├── computer_vision/
+│   │   ├── backend/                   # API con FastAPI y OpenCV (Render)
+│   │   ├── frontend/                  # Interfaz web (Vercel)
+│   │   └── main.ipynb                 # Prototipo en notebook
+│   ├── linear_regression/
+│   │   ├── backend/model/             # API con FastAPI y modelo (Railway)
+│   │   └── frontend/                  # Interfaz con Django (Railway)
+│   └── random_forest/                 # Dataset, entrenamiento y app (Streamlit)
+│       ├── data/
+│       ├── models/
+│       ├── 1.Crear_dataset.py
+│       ├── 2.Entrenar_modelo.py
+│       └── 3.Predecir_enfermedad.py
+└── README.md
+```
+
+## Autor
+
+**Yeison Eduardo Escobar Preciado**
+Análisis y Desarrollo de Software, SENA
