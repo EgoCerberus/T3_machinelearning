@@ -148,7 +148,7 @@
       const estado = $("estado"), texto = $("estadoTexto");
       for (let i = 0; i < 12; i++) {
         try {
-          const r = await fetch(`${API_URL}/health`, { cache: "no-store" });
+          const r = await fetch(`${API_URL}/`, { cache: "no-store" });
           if (r.ok) { estado.className = "estado ok"; texto.textContent = "Servidor activo"; return; }
         } catch (_) { /* el servidor gratuito puede tardar en despertar */ }
         texto.textContent = "Despertando el servidor, puede tardar hasta un minuto…";
