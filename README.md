@@ -7,7 +7,7 @@
 <a href="https://TU-APP.streamlit.app/"><img src="https://img.shields.io/badge/Random_Forest-Abrir_app-FF4B4B?logo=streamlit&logoColor=white" alt="Abrir app Random Forest"></a>
 <a href="https://t3machinelearningfrontend-production.up.railway.app/"><img src="https://img.shields.io/badge/Tasador_de_viviendas-Abrir_app-0B7C77?logo=railway&logoColor=white" alt="Abrir tasador de viviendas"></a>
 <a href="https://t3machinelearning-production.up.railway.app/docs"><img src="https://img.shields.io/badge/API-FastAPI_docs-009688?logo=fastapi&logoColor=white" alt="Documentación FastAPI"></a>
-<a href="https://TU-PROYECTO.vercel.app/"><img src="https://img.shields.io/badge/Computer_Vision-Abrir_app-111111?logo=vercel&logoColor=white" alt="Abrir app Computer Vision"></a>
+<a href="https://t3machinelearning-frontend.vercel.app/"><img src="https://img.shields.io/badge/Computer_Vision-Abrir_app-111111?logo=vercel&logoColor=white" alt="Abrir app Computer Vision"></a>
 
 </div>
 
@@ -69,7 +69,7 @@ pip install -r requirements.txt
 python bot.py
 ```
 
-El proceso debe permanecer activo para que el bot responda.
+El proceso debe permanecer activo para que el bot responda. No publiques el archivo `.env` ni el token.
 
 **[Abrir el bot en Telegram](https://t.me/TU_BOT)**
 
@@ -77,7 +77,7 @@ El proceso debe permanecer activo para que el bot responda.
 
 Aplicación web para detectar rostros en imágenes y en vivo con la cámara. El backend usa FastAPI y OpenCV con un clasificador Haar en cascada. La interfaz, en HTML y JavaScript, permite cargar imágenes JPG, PNG o WEBP y analizar el video de la cámara cada fracción de segundo.
 
-**[Abrir la app Computer Vision](https://TU-PROYECTO.vercel.app/)** · [Estado del backend](https://TU-SERVICIO.onrender.com/health) · [Documentación de la API](https://TU-SERVICIO.onrender.com/docs)
+**[Abrir la app Computer Vision](https://t3machinelearning-frontend.vercel.app/)** · [Estado del backend](https://t3-computer-vision.onrender.com/health) · [Documentación de la API](https://t3-computer-vision.onrender.com/docs)
 
 El frontend está desplegado en Vercel y el backend en Render. El plan gratuito de Render se suspende por inactividad, así que la primera petición puede tardar cerca de un minuto en responder.
 
@@ -104,8 +104,8 @@ Abre [http://localhost:8080](http://localhost:8080). Cuando la página corre en 
 | Tasador de viviendas, interfaz | Railway | [t3machinelearningfrontend-production.up.railway.app](https://t3machinelearningfrontend-production.up.railway.app/) |
 | Tasador de viviendas, API | Railway | [FastAPI `/docs`](https://t3machinelearning-production.up.railway.app/docs) |
 | Chatbot de Telegram | Ejecución local | Requiere mantener el proceso activo |
-| Computer Vision, frontend | Vercel | [Aplicación](https://TU-PROYECTO.vercel.app/) |
-| Computer Vision, backend | Render | [FastAPI `/docs`](https://TU-SERVICIO.onrender.com/docs) |
+| Computer Vision, frontend | Vercel | [Aplicación](https://t3machinelearning-frontend.vercel.app/) |
+| Computer Vision, backend | Render | [FastAPI `/docs`](https://t3-computer-vision.onrender.com/docs) |
 
 ## Ejecutar Random Forest localmente
 
